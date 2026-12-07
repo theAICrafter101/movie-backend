@@ -22,29 +22,45 @@ const {
     movieUpdateSchema
 } = require("../validation/movieValidation");
 
+const authorizeRole =
+    require("../middleware/authorizeRole");
+    
+const authenticate =
+	require("../middleware/authenticate");
+
 router.get("/", getMovies);
 
 router.get("/:id", validateMovieId, getMovieById);
 
 router.post(
     "/",
+    authenticate,
     validateMovie(movieCreateSchema),
     addMovie
 );
 
 router.put(
     "/:id",
+    authenticate,
     validateMovieId,
+    validateMovie(movieCreateSchema),
     replaceMovie
 );
 
 router.patch(
     "/:id",
+    authenticate,
     validateMovieId,
     validateMovie(movieUpdateSchema),
     updateMovie
 );
 
-router.delete("/:id", validateMovieId, deleteMovie);
+router.delete(
+    "/:id",
+    authenticate,
+    authorizeRole("admin"),
+    validateMovieId,
+    deleteMovie
+);
 
 module.exports = router;
