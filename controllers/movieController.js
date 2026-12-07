@@ -1,18 +1,10 @@
-const pool = require("../db.js");
+const movieModel = require("../models/movieModel");
 
 async function getMovies(req, res, next) {
     try {
-        const result = await pool.query(`
-            SELECT
-                id,
-                title,
-                director,
-                release_year AS year
-            FROM movies
-            ORDER BY id
-        `);
+        const movies = await movieModel.findAll();
 
-        res.json(result.rows);
+        res.json(movies);
     } catch (error) {
         next(error);
     }
@@ -28,24 +20,15 @@ async function getMovieById(req, res, next) {
             });
         }
 
-        const result = await pool.query(
-            `SELECT
-                id,
-                title,
-                director,
-                release_year AS year
-             FROM movies
-             WHERE id = $1`,
-            [id]
-        );
+        const movie = await movieModel.findById(id);
 
-        if (result.rows.length === 0) {
+        if (!movie) {
             return res.status(404).json({
                 error: "Movie not found"
             });
         }
 
-        res.json(result.rows[0]);
+        res.json(movie);
     } catch (error) {
         next(error);
     }
@@ -53,24 +36,12 @@ async function getMovieById(req, res, next) {
 
 async function addMovie(req, res, next) {
     try {
-        const { title, director, year } = req.body;
-
-        const result = await pool.query(
-            `INSERT INTO movies
-            (title, director, release_year)
-            VALUES ($1, $2, $3)
-            RETURNING
-                id,
-                title,
-                director,
-                release_year AS year`,
-            [title, director, year]
-        );
+        const movie = await movieModel.create(req.body);
 
         res
             .status(201)
-            .location(`/movies/${result.rows[0].id}`)
-            .json(result.rows[0]);
+            .location(`/movies/${movie.id}`)
+            .json(movie);
     } catch (error) {
         next(error);
     }
@@ -79,29 +50,19 @@ async function addMovie(req, res, next) {
 async function replaceMovie(req, res, next) {
     try {
         const id = Number(req.params.id);
-        const { title, director, year } = req.body;
 
-        const result = await pool.query(
-            `UPDATE movies
-             SET title = $1,
-                 director = $2,
-                 release_year = $3
-             WHERE id = $4
-             RETURNING
-                id,
-                title,
-                director,
-                release_year AS year`,
-            [title, director, year, id]
+        const movie = await movieModel.replace(
+            id,
+            req.body
         );
 
-        if (result.rows.length === 0) {
+        if (!movie) {
             return res.status(404).json({
                 error: "Movie not found"
             });
         }
 
-        res.json(result.rows[0]);
+        res.json(movie);
     } catch (error) {
         next(error);
     }
@@ -111,52 +72,18 @@ async function updateMovie(req, res, next) {
     try {
         const id = Number(req.params.id);
 
-        const allowedFields = {
-            title: "title",
-            director: "director",
-            year: "release_year"
-        };
-
-        const setClauses = [];
-        const values = [];
-
-        for (const key of Object.keys(req.body)) {
-            if (allowedFields[key]) {
-                values.push(req.body[key]);
-
-                setClauses.push(
-                    `${allowedFields[key]} = $${values.length}`
-                );
-            }
-        }
-
-        if (setClauses.length === 0) {
-            return res.status(400).json({
-                error: "No valid fields supplied"
-            });
-        }
-
-        values.push(id);
-
-        const result = await pool.query(
-            `UPDATE movies
-             SET ${setClauses.join(", ")}
-             WHERE id = $${values.length}
-             RETURNING
-                id,
-                title,
-                director,
-                release_year AS year`,
-            values
+        const movie = await movieModel.update(
+            id,
+            req.body
         );
 
-        if (result.rows.length === 0) {
+        if (!movie) {
             return res.status(404).json({
                 error: "Movie not found"
             });
         }
 
-        res.json(result.rows[0]);
+        res.json(movie);
     } catch (error) {
         next(error);
     }
@@ -166,14 +93,9 @@ async function deleteMovie(req, res, next) {
     try {
         const id = Number(req.params.id);
 
-        const result = await pool.query(
-            `DELETE FROM movies
-             WHERE id = $1
-             RETURNING id`,
-            [id]
-        );
+        const deleted = await movieModel.remove(id);
 
-        if (result.rows.length === 0) {
+        if (!deleted) {
             return res.status(404).json({
                 error: "Movie not found"
             });
