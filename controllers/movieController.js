@@ -12,7 +12,7 @@ async function getMovies(req, res, next) {
 
 async function getMovieById(req, res, next) {
     try {
-        const id = Number(req.params.id);
+        const id = res.locals.movieId;
 
         if (!Number.isInteger(id)) {
             return res.status(400).json({
@@ -49,7 +49,7 @@ async function addMovie(req, res, next) {
 
 async function replaceMovie(req, res, next) {
     try {
-        const id = Number(req.params.id);
+        const id = res.locals.movieId;
 
         const movie = await movieModel.replace(
             id,
@@ -70,7 +70,7 @@ async function replaceMovie(req, res, next) {
 
 async function updateMovie(req, res, next) {
     try {
-        const id = Number(req.params.id);
+        const id = res.locals.movieId;
 
         const movie = await movieModel.update(
             id,
@@ -91,7 +91,7 @@ async function updateMovie(req, res, next) {
 
 async function deleteMovie(req, res, next) {
     try {
-        const id = Number(req.params.id);
+        const id = res.locals.movieId;
 
         const deleted = await movieModel.remove(id);
 

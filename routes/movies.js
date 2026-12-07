@@ -9,13 +9,21 @@ const {
     deleteMovie
 } = require("../controllers/movieController");
 
+const validateMovieId =
+    require("../middleware/validateMovieId");
+
 const router = express.Router();
 
 router.get("/", getMovies);
-router.get("/:id", getMovieById);
+
+router.get("/:id", validateMovieId, getMovieById);
+
 router.post("/", addMovie);
-router.put("/:id", replaceMovie);
-router.patch("/:id", updateMovie);
-router.delete("/:id", deleteMovie);
+
+router.put("/:id", validateMovieId, replaceMovie);
+
+router.patch("/:id", validateMovieId, updateMovie);
+
+router.delete("/:id", validateMovieId, deleteMovie);
 
 module.exports = router;

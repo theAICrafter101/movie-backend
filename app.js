@@ -1,5 +1,11 @@
 require("dotenv").config();
 
+const notFoundHandler =
+    require("./middleware/notFoundHandler");
+
+const errorHandler =
+    require("./middleware/errorHandler");
+
 const movieRouter = require("./routes/movies");
 const express = require("express");
 const morgan = require("morgan");
@@ -26,13 +32,8 @@ app.get("/health/database", async (req, res, next) => {
     }
 });
 
-app.use((err, req, res, next) => {
-    console.error(err);
-
-    res.status(500).json({
-        error: "Internal Server Error"
-    });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3001;
 
