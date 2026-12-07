@@ -14,15 +14,36 @@ const validateMovieId =
 
 const router = express.Router();
 
+const validateMovie =
+    require("../middleware/validateMovie");
+
+const {
+    movieCreateSchema,
+    movieUpdateSchema
+} = require("../validation/movieValidation");
+
 router.get("/", getMovies);
 
 router.get("/:id", validateMovieId, getMovieById);
 
-router.post("/", addMovie);
+router.post(
+    "/",
+    validateMovie(movieCreateSchema),
+    addMovie
+);
 
-router.put("/:id", validateMovieId, replaceMovie);
+router.put(
+    "/:id",
+    validateMovieId,
+    replaceMovie
+);
 
-router.patch("/:id", validateMovieId, updateMovie);
+router.patch(
+    "/:id",
+    validateMovieId,
+    validateMovie(movieUpdateSchema),
+    updateMovie
+);
 
 router.delete("/:id", validateMovieId, deleteMovie);
 
