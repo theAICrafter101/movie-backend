@@ -1,0 +1,3 @@
+GRANT SELECT
+ON ALL TABLES IN SCHEMA taxi_company
+TO "User123";
