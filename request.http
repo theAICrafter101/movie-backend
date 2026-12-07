@@ -1,67 +1,33 @@
-### Database Health
-GET http://localhost:3001/health/database
+### Login
+# @name login
+POST http://localhost:3001/auth/login
+Content-Type: application/json
 
-### GET All Movies
+{
+    "email": "test@example.com",
+    "password": "Password123"
+}
+
+
+### Read the token from the login response
+
+@token = {{login.response.body.$.token}}
+
+
+### Public request
+
 GET http://localhost:3001/movies
 
-### GET Existing Movie
-GET http://localhost:3001/movies/1
 
-### GET Missing Movie
-GET http://localhost:3001/movies/999
+### Protected request
 
-### POST Valid Movie
+
 POST http://localhost:3001/movies
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "title": "Dune",
-  "director": "Denis Villeneuve",
-  "year": 2021
+    "title": "New Movie",
+    "director": "New Director",
+    "year": 2026
 }
-
-### POST Invalid Movie
-POST http://localhost:3001/movies
-Content-Type: application/json
-
-{
-}
-
-### PUT Complete Replacement
-PUT http://localhost:3001/movies/1
-Content-Type: application/json
-
-{
-  "title": "Inception Updated",
-  "director": "Christopher Nolan",
-  "year": 2011
-}
-
-### PUT Incomplete Data
-PUT http://localhost:3001/movies/1
-Content-Type: application/json
-
-{
-  "title": "Only Title"
-}
-
-### PATCH One Field
-PATCH http://localhost:3001/movies/1
-Content-Type: application/json
-
-{
-  "year": 2015
-}
-
-### PATCH Empty Body
-PATCH http://localhost:3001/movies/1
-Content-Type: application/json
-
-{
-}
-
-### DELETE Movie
-DELETE http://localhost:3001/movies/1
-
-### DELETE Same Movie Again
-DELETE http://localhost:3001/movies/1
